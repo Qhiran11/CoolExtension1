@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="ember">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuraTab — Tab Baru</title>
+  <link rel="icon" type="image/png" href="assets/icons/icon-32.png">
+  <link rel="stylesheet" href="src/styles/tokens.css">
+  <link rel="stylesheet" href="src/styles/base.css">
+  <link rel="stylesheet" href="src/styles/components.css">
+  <link rel="stylesheet" href="src/styles/sidebar.css">
+  <link rel="stylesheet" href="src/styles/center.css">
+  <link rel="stylesheet" href="src/styles/widgets.css">
+  <link rel="stylesheet" href="src/styles/settings.css">
+</head>
+<body data-layout="spread">
+  <!-- Live Wallpaper Stage -->
+  <div class="wallpaper-stage" id="wallpaperStage" aria-hidden="true">
+    <canvas class="bg-layer bg-canvas" id="auraCanvas"></canvas>
+    <video class="bg-layer bg-video" id="bgVideo" autoplay muted loop playsinline preload="metadata" hidden></video>
+    <img class="bg-layer bg-image" id="bgImage" alt="" hidden>
+    <div class="bg-vignette" id="bgVignette"></div>
+    <div class="bg-focus-scrim" id="bgFocusScrim"></div>
+  </div>
+
+  <!-- Micro Top-Right Configuration Bar -->
+  <header class="top-bar" aria-label="Kontrol cepat">
+    <div class="top-pill glass-surface">
+      <button class="icon-btn" id="btnEditLayout" type="button" title="Atur Posisi, Ukuran & Split Menu (E)" aria-label="Atur posisi dan ukuran menu" aria-pressed="false">
+        <span class="btn-icon" data-icon="move"></span>
+      </button>
+      <button class="icon-btn" id="btnLayoutCycle" type="button" title="Mode Tata Letak: Meluas / Kiri / Kanan (L)" aria-label="Ganti mode tata letak">
+        <span class="btn-icon" id="layoutModeIcon" data-icon="layoutSpread"></span>
+      </button>
+      <button class="icon-btn" id="btnVideoToggle" type="button" title="Jeda / Putar Wallpaper (Space)" aria-label="Jeda atau putar animasi wallpaper">
+        <span class="btn-icon" id="videoToggleIcon"></span>
+      </button>
+      <button class="icon-btn" id="btnQuickWallpaper" type="button" title="Ganti Wallpaper (W)" aria-label="Ganti wallpaper">
+        <span class="btn-icon" data-icon="wallpaper"></span>
+      </button>
+      <button class="icon-btn" id="btnOpenPlannerTop" type="button" title="Semua Rencana & Kegiatan (P)" aria-label="Buka perencana kegiatan">
+        <span class="btn-icon" data-icon="calendar"></span>
+      </button>
+      <button class="icon-btn" id="btnZenToggle" type="button" title="Mode Zen (Z)" aria-label="Aktifkan mode Zen">
+        <span class="btn-icon" data-icon="eye"></span>
+      </button>
+      <div class="pill-divider" aria-hidden="true"></div>
+      <button class="icon-btn icon-btn-accent" id="btnOpenSettings" type="button" title="Pengaturan AuraTab (,)" aria-label="Buka pengaturan">
+        <span class="btn-icon" data-icon="settings"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Floating Edit Layout Toolbar & Magnetic Center Guide -->
+  <div class="snap-guide-v" id="snapGuideV" aria-hidden="true"></div>
+  <div class="snap-guide-h" id="snapGuideH" aria-hidden="true"></div>
+  <div class="edit-toolbar glass-surface-strong" id="editToolbar" hidden role="toolbar" aria-label="Toolbar atur posisi dan ukuran">
+    <span class="edit-toolbar-badge">Mode Atur</span>
+    <button type="button" class="btn-ghost btn-xs" id="btnToolbarSplit" title="Pisahkan atau gabungkan Search & Aplikasi">
+      <span class="btn-icon" data-icon="split"></span>
+      <span id="toolbarSplitLabel">Pisah Atas–Bawah</span>
+    </button>
+    <button type="button" class="btn-ghost btn-xs" id="btnToolbarResetPos" title="Kembalikan posisi & ukuran ke standar">
+      Reset Posisi
+    </button>
+    <button type="button" class="btn-primary btn-xs" id="btnToolbarDone">Selesai</button>
+  </div>
+
+  <!-- Exit Zen Mode Floating Trigger -->
+  <button class="zen-exit-btn glass-surface" id="btnExitZen" type="button" title="Keluar dari Mode Zen (Z / Esc)" aria-label="Keluar dari Mode Zen">
+    <span class="btn-icon" data-icon="eyeOff"></span>
+    <span>HUD</span>
+  </button>
+
+  <!-- Single-Column Floating Bookmark App Rail (Top of left stack in Spread, far edge in Left/Right) -->
+  <aside class="bookmark-rail glass-surface" id="bookmarkRail" aria-label="Bilah aplikasi bookmark">
+    <div class="rail-header">
+      <div class="rail-brand">
+        <div class="rail-emblem" aria-hidden="true">
+          <span data-icon="bookmark"></span>
+        </div>
+        <div class="rail-title-group">
+          <span class="rail-title">Bookmark</span>
+          <span class="rail-count" id="bookmarkCount">Memuat...</span>
+        </div>
+      </div>
+      <button class="rail-pin-btn" id="bookmarkPinBtn" type="button" title="Sematkan bilah bookmark (B)" aria-label="Sematkan bilah bookmark" aria-pressed="false">
+        <span data-icon="pin"></span>
+      </button>
+    </div>
+
+    <div class="rail-search-wrap">
+      <span class="rail-search-icon" data-icon="search" aria-hidden="true"></span>
+      <input type="search" id="bookmarkFilterInput" class="rail-search-input" placeholder="Cari bookmark..." autocomplete="off" aria-label="Filter daftar bookmark">
+    </div>
+
+    <div class="rail-scroll-shell">
+      <nav class="rail-list" id="bookmarkList" aria-label="Tautan tersimpan"></nav>
+      <div class="rail-empty" id="bookmarkEmpty" hidden>
+        <span data-icon="bookmark"></span>
+        <p id="bookmarkEmptyText">Kosong</p>
+      </div>
+    </div>
+
+    <div class="rail-footer">
+      <div class="rail-scroll-hint" id="railScrollHint" aria-hidden="true">
+        <span class="rail-dot"></span>
+        <span class="rail-hint-label">Gulir lainnya</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Primary HUD Workspace (Re-flows seamlessly across Spread / Left / Right modes!) -->
+  <div class="hud-workspace" id="hudWorkspace">
+    <!-- Main Search & Quick Launch Hub (Supports Unified OR Split Atas-Bawah, Movable & Adjustable Size!) -->
+    <main class="center-stage" id="centerStage" data-movable="hub">
+      <!-- Unified Drag & Resize Controls (shown on hover grip or Edit Mode when Unified) -->
+      <div class="module-grip hub-grip" data-drag-target="hub" title="Seret untuk memindahkan Search & Aplikasi">
+        <span data-icon="grip"></span>
+        <span class="grip-label">Seret Menu</span>
+      </div>
+      <div class="resize-handle resize-e hub-resize" data-resize-target="hub" data-resize-axis="x" title="Seret untuk mengubah lebar"></div>
+      <div class="resize-handle resize-se hub-resize" data-resize-target="hub" data-resize-axis="scale" title="Seret untuk mengubah ukuran"></div>
+
+      <!-- Block A: Welcome Word + Search Bar -->
+      <div class="hub-module search-module" id="searchModule" data-movable="search">
+        <div class="module-grip split-grip" data-drag-target="search" title="Seret untuk memindahkan Sapaan & Search Bar">
+          <span data-icon="grip"></span>
+          <span class="grip-label">Sapaan & Search</span>
+        </div>
+        <div class="resize-handle resize-e split-resize" data-resize-target="search" data-resize-axis="x" title="Ubah lebar Search Bar"></div>
+        <div class="resize-handle resize-se split-resize" data-resize-target="search" data-resize-axis="scale" title="Ubah ukuran Search Bar"></div>
+
+        <div class="hero-header" id="heroHeader">
+          <p class="greeting-text" id="greetingText">Selamat Pagi</p>
+          <button class="focus-chip" id="focusChip" type="button" hidden>
+            <span class="focus-dot"></span>
+            <span class="focus-label" id="focusChipText"></span>
+          </button>
+        </div>
+
+        <section class="search-shell" aria-label="Pencarian web">
+          <form class="search-form glass-surface" id="searchForm" autocomplete="off">
+            <div class="engine-picker">
+              <button class="engine-btn" id="engineBtn" type="button" title="Ganti mesin pencari" aria-haspopup="listbox" aria-expanded="false">
+                <span class="engine-badge" id="engineBadge">G</span>
+                <span class="engine-chevron" data-icon="chevronDown"></span>
+              </button>
+              <div class="engine-menu glass-surface-strong" id="engineMenu" role="listbox" hidden></div>
+            </div>
+
+            <input
+              type="text"
+              id="searchInput"
+              class="search-input"
+              placeholder="Cari di Google atau ketik URL..."
+              aria-label="Kolom pencarian"
+              spellcheck="false"
+            >
+
+            <kbd class="search-kbd" id="searchKbd" aria-hidden="true">/</kbd>
+
+            <button class="search-submit" type="submit" title="Cari" aria-label="Mulai pencarian">
+              <span data-icon="search"></span>
+            </button>
+          </form>
+        </section>
+      </div>
+
+      <!-- Block B: Application Dock + AI Hub -->
+      <div class="hub-module dock-module" id="dockModule" data-movable="dock">
+        <div class="module-grip split-grip" data-drag-target="dock" title="Seret untuk memindahkan Aplikasi">
+          <span data-icon="grip"></span>
+          <span class="grip-label">Aplikasi</span>
+        </div>
+        <div class="resize-handle resize-se split-resize" data-resize-target="dock" data-resize-axis="scale" title="Ubah ukuran ikon Aplikasi"></div>
+
+        <section class="dock-section" id="dockSection" aria-label="Pintasan cepat">
+          <div class="quick-dock" id="quickDock"></div>
+          <div class="dock-divider" id="dockDivider" aria-hidden="true"></div>
+          <div class="ai-hub" id="aiHub" aria-label="Asisten AI"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Compact Daily Planner HUD (Max 2 items visible, stacked under Bookmark Rail in Spread) -->
+    <section class="hud-widget planner-hud glass-surface" id="plannerHud" aria-label="Rencana kegiatan hari ini">
+      <div class="hud-header">
+        <div class="hud-title-row">
+          <span class="hud-icon" data-icon="checkSquare"></span>
+          <div class="hud-title-text">
+            <h2 class="hud-title">Rencana</h2>
+            <p class="hud-subtitle" id="plannerProgressText">0/0 selesai</p>
+          </div>
+        </div>
+        <div class="hud-actions">
+          <button class="mini-btn" id="btnQuickAddPlan" type="button" title="Tambah kegiatan cepat" aria-label="Tambah kegiatan cepat">
+            <span data-icon="plus"></span>
+          </button>
+          <button class="mini-btn" id="btnOpenPlannerModal" type="button" title="Lihat semua rencana (P)" aria-label="Buka semua rencana">
+            <span data-icon="expand"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="plannerProgressBar"></div>
+      </div>
+
+      <form class="quick-add-form" id="quickAddForm" hidden>
+        <input type="text" id="quickPlanTitle" class="mini-input" placeholder="Kegiatan hari ini..." maxlength="90" required>
+        <div class="quick-add-row">
+          <input type="time" id="quickPlanTime" class="mini-input mini-time" aria-label="Waktu kegiatan">
+          <select id="quickPlanPriority" class="mini-select" aria-label="Prioritas">
+            <option value="normal">Normal</option>
+            <option value="high">Tinggi</option>
+            <option value="low">Santai</option>
+          </select>
+          <button type="submit" class="btn-primary btn-xs">Simpan</button>
+        </div>
+      </form>
+
+      <ul class="plan-list" id="hudPlanList"></ul>
+
+      <div class="hud-empty" id="hudPlanEmpty" hidden>
+        <p>Belum ada kegiatan hari ini.</p>
+        <button type="button" class="link-btn" id="btnEmptyAddPlan">+ Tambah</button>
+      </div>
+
+      <div class="hud-footer" id="plannerMoreFooter" hidden>
+        <button type="button" class="more-plans-btn" id="btnMorePlans"></button>
+      </div>
+    </section>
+
+    <!-- Tall Vertical Prayer Times Card -->
+    <section class="hud-widget prayer-hud glass-surface" id="prayerHud" aria-label="Jadwal sholat">
+      <div class="prayer-top">
+        <div class="prayer-title-wrap">
+          <span class="hud-icon" data-icon="moon"></span>
+          <span class="prayer-heading">Sholat</span>
+        </div>
+        <button class="city-pill" id="prayerCityBtn" type="button" title="Ubah kota jadwal sholat">
+          <span data-icon="mapPin"></span>
+          <span id="prayerCityName">Lokasi...</span>
+        </button>
+      </div>
+
+      <div class="next-prayer-banner" id="nextPrayerBanner">
+        <span class="next-prayer-label" id="nextPrayerLabel">Menghitung...</span>
+        <span class="next-prayer-countdown" id="nextPrayerCountdown">--:--</span>
+      </div>
+
+      <div class="prayer-list-vertical" id="prayerGrid" aria-label="Daftar waktu sholat 5 waktu">
+        <div class="prayer-row-item" data-prayer="subuh"><span class="p-name">Subuh</span><span class="p-time">--:--</span></div>
+        <div class="prayer-row-item" data-prayer="dzuhur"><span class="p-name">Dzuhur</span><span class="p-time">--:--</span></div>
+        <div class="prayer-row-item" data-prayer="ashar"><span class="p-name">Ashar</span><span class="p-time">--:--</span></div>
+        <div class="prayer-row-item" data-prayer="maghrib"><span class="p-name">Maghrib</span><span class="p-time">--:--</span></div>
+        <div class="prayer-row-item" data-prayer="isya"><span class="p-name">Isya</span><span class="p-time">--:--</span></div>
+      </div>
+
+      <div class="prayer-status" id="prayerStatus" hidden></div>
+    </section>
+
+    <!-- Compact Clock & Date Card -->
+    <section class="hud-widget clock-hud glass-surface" id="clockHud" aria-label="Jam dan tanggal">
+      <div class="clock-time" id="clockTime">00:00</div>
+      <div class="clock-date" id="clockDate">Memuat tanggal...</div>
+    </section>
+  </div>
+
+  <!-- Full Planner Modal -->
+  <div class="modal-backdrop" id="plannerModalBackdrop" hidden>
+    <div class="modal-dialog glass-surface-strong" id="plannerModal" role="dialog" aria-modal="true" aria-labelledby="plannerModalTitle">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="hud-icon" data-icon="calendar"></span>
+          <div>
+            <h2 id="plannerModalTitle">Perencana Kegiatan & Planning</h2>
+            <p class="modal-subtitle">Kelola agenda harian, target mendatang, dan rutinitas secara lokal</p>
+          </div>
+        </div>
+        <button class="icon-btn" id="btnClosePlannerModal" type="button" aria-label="Tutup perencana">
+          <span data-icon="close"></span>
+        </button>
+      </div>
+
+      <div class="planner-modal-body">
+        <form class="planner-editor" id="plannerForm">
+          <input type="hidden" id="planEditId">
+          <h3 class="section-label" id="plannerFormHeading">Tambah Kegiatan Baru</h3>
+
+          <label class="field">
+            <span>Judul Kegiatan</span>
+            <input type="text" id="planTitleInput" class="glass-input" placeholder="Misal: Review proyek, olahraga sore..." maxlength="100" required>
+          </label>
+
+          <div class="field-row">
+            <label class="field">
+              <span>Jadwal</span>
+              <select id="planScopeInput" class="glass-input">
+                <option value="today">Hari Ini</option>
+                <option value="tomorrow">Besok</option>
+                <option value="date">Tanggal Tertentu</option>
+                <option value="routine">Rutinitas Harian</option>
+              </select>
+            </label>
+
+            <label class="field" id="planCustomDateField" hidden>
+              <span>Tanggal</span>
+              <input type="date" id="planDateInput" class="glass-input">
+            </label>
+          </div>
+
+          <div class="field-row">
+            <label class="field">
+              <span>Mulai</span>
+              <input type="time" id="planStartTimeInput" class="glass-input">
+            </label>
+            <label class="field">
+              <span>Selesai</span>
+              <input type="time" id="planEndTimeInput" class="glass-input">
+            </label>
+          </div>
+
+          <div class="field-row">
+            <label class="field">
+              <span>Kategori</span>
+              <select id="planCategoryInput" class="glass-input">
+                <option value="Proyek">Proyek</option>
+                <option value="Kerja">Kerja</option>
+                <option value="Belajar">Belajar</option>
+                <option value="Pribadi">Pribadi</option>
+                <option value="Kesehatan">Kesehatan</option>
+                <option value="Ibadah">Ibadah</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Prioritas</span>
+              <select id="planPriorityInput" class="glass-input">
+                <option value="normal">Normal</option>
+                <option value="high">Tinggi</option>
+                <option value="low">Santai</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="field">
+            <span>Catatan (Opsional)</span>
+            <textarea id="planNotesInput" class="glass-input glass-textarea" rows="2" placeholder="Detail singkat atau checklist kecil..."></textarea>
+          </label>
+
+          <div class="editor-actions">
+            <button type="submit" class="btn-primary" id="btnSavePlan">Tambah Kegiatan</button>
+            <button type="button" class="btn-ghost" id="btnCancelPlanEdit" hidden>Batal Edit</button>
+          </div>
+        </form>
+
+        <div class="planner-board">
+          <div class="board-toolbar">
+            <div class="tab-strip" id="plannerTabs" role="tablist">
+              <button type="button" class="tab-btn is-active" data-tab="today" role="tab">Hari Ini</button>
+              <button type="button" class="tab-btn" data-tab="tomorrow" role="tab">Besok</button>
+              <button type="button" class="tab-btn" data-tab="upcoming" role="tab">Mendatang</button>
+              <button type="button" class="tab-btn" data-tab="routine" role="tab">Rutinitas</button>
+            </div>
+            <div class="board-actions">
+              <button type="button" class="btn-ghost btn-xs" id="btnClearDonePlans">Bersihkan Selesai</button>
+            </div>
+          </div>
+
+          <ul class="modal-plan-list" id="modalPlanList"></ul>
+          <div class="modal-empty" id="modalPlanEmpty" hidden>
+            <span data-icon="checkSquare"></span>
+            <p>Belum ada rencana di kategori ini. Tambahkan kegiatan baru di sebelah kiri.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shortcut Editor Modal -->
+  <div class="modal-backdrop" id="shortcutModalBackdrop" hidden>
+    <div class="modal-dialog modal-dialog-sm glass-surface-strong" id="shortcutModal" role="dialog" aria-modal="true" aria-labelledby="shortcutModalTitle">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="hud-icon" data-icon="link"></span>
+          <div>
+            <h2 id="shortcutModalTitle">Tambah Pintasan Cepat</h2>
+            <p class="modal-subtitle">Tampil di baris aplikasi utama</p>
+          </div>
+        </div>
+        <button class="icon-btn" id="btnCloseShortcutModal" type="button" aria-label="Tutup dialog pintasan">
+          <span data-icon="close"></span>
+        </button>
+      </div>
+      <form class="shortcut-form" id="shortcutForm">
+        <input type="hidden" id="shortcutEditId">
+        <label class="field">
+          <span>Nama Aplikasi / Situs</span>
+          <input type="text" id="shortcutNameInput" class="glass-input" placeholder="Misal: Notion, Figma, GitHub" maxlength="24" required>
+        </label>
+        <label class="field">
+          <span>URL Tujuan</span>
+          <input type="url" id="shortcutUrlInput" class="glass-input" placeholder="https://..." required>
+        </label>
+        <label class="field">
+          <span>Grup</span>
+          <select id="shortcutGroupInput" class="glass-input">
+            <option value="app">Pintasan Utama</option>
+            <option value="ai">Asisten AI</option>
+          </select>
+        </label>
+        <div class="editor-actions">
+          <button type="submit" class="btn-primary">Simpan Pintasan</button>
+          <button type="button" class="btn-danger" id="btnDeleteShortcut" hidden>Hapus</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings Slide-Over Drawer -->
+  <div class="drawer-backdrop" id="settingsBackdrop" hidden>
+    <aside class="settings-drawer glass-surface-strong" id="settingsDrawer" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="drawer-header">
+        <div class="drawer-title-wrap">
+          <img src="assets/icons/icon-32.png" alt="" class="drawer-logo">
+          <div>
+            <h2 id="settingsTitle">Pengaturan AuraTab</h2>
+            <p class="drawer-version">v2.1.0 · Ringan, Privat & Lokal</p>
+          </div>
+        </div>
+        <button class="icon-btn" id="btnCloseSettings" type="button" aria-label="Tutup pengaturan">
+          <span data-icon="close"></span>
+        </button>
+      </div>
+
+      <nav class="drawer-tabs" id="settingsTabs" role="tablist">
+        <button type="button" class="drawer-tab is-active" data-stab="wallpaper" role="tab">Wallpaper</button>
+        <button type="button" class="drawer-tab" data-stab="appearance" role="tab">Tata Letak</button>
+        <button type="button" class="drawer-tab" data-stab="prayer" role="tab">Sholat</button>
+        <button type="button" class="drawer-tab" data-stab="data" role="tab">Data</button>
+      </nav>
+
+      <div class="drawer-content">
+        <!-- Tab 1: Wallpaper -->
+        <section class="settings-panel" data-spanel="wallpaper">
+          <div class="setting-block">
+            <h3 class="section-label">Upload Wallpaper Sendiri (MP4 / WebM / Gambar)</h3>
+            <p class="setting-help">Disimpan lokal di IndexedDB browser. Tips ringan: gunakan video 1080p di bawah 15 MB agar tab terbuka instan.</p>
+            <label class="upload-dropzone" id="wallpaperDropzone">
+              <input type="file" id="wallpaperFileInput" accept="video/mp4,video/webm,image/png,image/jpeg,image/webp" hidden>
+              <span class="upload-icon" data-icon="upload"></span>
+              <span class="upload-title">Klik atau seret video / gambar ke sini</span>
+              <span class="upload-meta" id="customWallpaperMeta">Belum ada file kustom tersimpan</span>
+            </label>
+            <div class="custom-wp-actions" id="customWpActions" hidden>
+              <button type="button" class="btn-primary btn-xs" id="btnUseCustomWp">Pakai File Kustom</button>
+              <button type="button" class="btn-danger btn-xs" id="btnDeleteCustomWp">Hapus File Kustom</button>
+            </div>
+          </div>
+
+          <div class="setting-block">
+            <h3 class="section-label">Koleksi Live_WP Lokal</h3>
+            <div class="wp-grid" id="localWallpaperGrid"></div>
+          </div>
+
+          <div class="setting-block">
+            <h3 class="section-label">Aura Prosedural (Super Ringan · Siap CWS)</h3>
+            <div class="wp-grid" id="proceduralWallpaperGrid"></div>
+          </div>
+
+          <div class="setting-block">
+            <h3 class="section-label">Kontrol Latar & Performa GPU</h3>
+            <label class="toggle-row">
+              <span><strong>Mode Ultra Ringan</strong> (matikan efek blur kaca, hemat GPU ~90%)</span>
+              <input type="checkbox" id="togglePerfMode" class="switch">
+            </label>
+            <label class="slider-field">
+              <div class="slider-head"><span>Gelap Vignette Tepi</span><strong id="valOverlayDim">28%</strong></div>
+              <input type="range" id="rangeOverlayDim" min="0" max="75" step="2" value="28">
+            </label>
+            <label class="slider-field">
+              <div class="slider-head"><span>Kecepatan Video</span><strong id="valVideoSpeed">1.0x</strong></div>
+              <input type="range" id="rangeVideoSpeed" min="0.5" max="1.5" step="0.1" value="1">
+            </label>
+            <label class="toggle-row">
+              <span>Jeda otomatis saat pindah tab (hemat baterai)</span>
+              <input type="checkbox" id="toggleAutoPause" class="switch">
+            </label>
+            <label class="toggle-row">
+              <span>Redup halus saat mengetik di Search Bar</span>
+              <input type="checkbox" id="toggleSearchBlur" class="switch">
+            </label>
+          </div>
+        </section>
+
+        <!-- Tab 2: Layout, Transparency & Appearance -->
+        <section class="settings-panel" data-spanel="appearance" hidden>
+          <div class="setting-block">
+            <h3 class="section-label">Mode Tata Letak (Hindari Objek Wallpaper)</h3>
+            <p class="setting-help">Pindahkan semua menu agar tidak menutupi objek utama pada wallpaper (pintasan cepat: tombol <kbd>L</kbd>).</p>
+            <div class="layout-picker" id="layoutPicker">
+              <button type="button" class="layout-card" data-layout-choice="spread">
+                <span class="layout-preview lp-spread" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="layout-name">Meluas</span>
+                <span class="layout-desc">Objek di tengah</span>
+              </button>
+              <button type="button" class="layout-card" data-layout-choice="left">
+                <span class="layout-preview lp-left" aria-hidden="true"><i></i><i></i></span>
+                <span class="layout-name">Menu Kiri</span>
+                <span class="layout-desc">Objek di kanan</span>
+              </button>
+              <button type="button" class="layout-card" data-layout-choice="right">
+                <span class="layout-preview lp-right" aria-hidden="true"><i></i><i></i></span>
+                <span class="layout-name">Menu Kanan</span>
+                <span class="layout-desc">Objek di kiri</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="setting-block">
+            <h3 class="section-label">Search Bar & Aplikasi (Split, Posisi & Ukuran)</h3>
+            <p class="setting-help">Pisahkan Sapaan + Search Bar dengan Aplikasi agar bisa diletakkan atas–bawah, lalu geser atau ubah ukurannya bebas di layar (tombol <kbd>E</kbd>).</p>
+            <div class="split-mode-toggle" id="splitModePicker">
+              <button type="button" class="split-opt-btn" data-split-choice="false">
+                <span class="split-preview sp-merged" aria-hidden="true"><i></i><i></i></span>
+                <span>Menyatu</span>
+              </button>
+              <button type="button" class="split-opt-btn" data-split-choice="true">
+                <span class="split-preview sp-split" aria-hidden="true"><i></i><i></i></span>
+                <span>Pisah Atas–Bawah</span>
+              </button>
+            </div>
+
+            <label class="slider-field" style="margin-top: 12px;">
+              <div class="slider-head"><span>Lebar Search Bar</span><strong id="valSearchWidth">500px</strong></div>
+              <input type="range" id="rangeSearchWidth" min="300" max="760" step="10" value="500">
+            </label>
+            <label class="slider-field">
+              <div class="slider-head"><span>Ukuran Sapaan & Search</span><strong id="valSearchScale">100%</strong></div>
+              <input type="range" id="rangeSearchScale" min="75" max="135" step="5" value="100">
+            </label>
+            <label class="slider-field">
+              <div class="slider-head"><span>Ukuran Baris Aplikasi</span><strong id="valDockScale">100%</strong></div>
+              <input type="range" id="rangeDockScale" min="75" max="135" step="5" value="100">
+            </label>
+            <div class="data-actions">
+              <button type="button" class="btn-primary btn-xs" id="btnStartEditLayout">Atur Posisi di Layar (E)</button>
+              <button type="button" class="btn-ghost btn-xs" id="btnResetHubLayout">Reset Posisi & Ukuran</button>
+            </div>
+          </div>
+
+          <div class="setting-block">
+            <h3 class="section-label">Transparansi & Kaca Menyatu Wallpaper</h3>
+            <label class="slider-field">
+              <div class="slider-head"><span>Kegelapan Panel Menu</span><strong id="valMenuOpacity">22%</strong></div>
+              <input type="range" id="rangeMenuOpacity" min="6" max="68" step="2" value="22">
+            </label>
+            <label class="slider-field">
+              <div class="slider-head"><span>Blur Kaca (makin kecil makin ringan)</span><strong id="valGlassBlur">6px</strong></div>
+              <input type="range" id="rangeGlassBlur" min="0" max="14" step="1" value="6">
+            </label>
+            <label class="toggle-row">
+              <span>Rapatkan bilah bookmark ke tepi layar</span>
+              <input type="checkbox" id="toggleEdgeFlush" class="switch">
+            </label>
+          </div>
+
+          <div class="setting-block">
+            <h3 class="section-label">Tema Aksen</h3>
+            <div class="theme-swatches" id="themeSwatches">
+              <button type="button" class="swatch-btn" data-theme-choice="ember"><span class="swatch-dot sw-ember"></span><span>Ember Gold</span></button>
+              <button type="button" class="swatch-btn" data-theme-choice="emerald"><span class="swatch-dot sw-emerald"></span><span>Emerald</span></button>
+              <button type="button" class="swatch-btn" data-theme-choice="crimson"><span class="swatch-dot sw-crimson"></span><span>Crimson</span></button>
+              <button type="button" class="swatch-btn" data-theme-choice="astral"><span class="swatch-dot sw-astral"></span><span>Astral Blue</span></button>
+              <button type="button" class="swatch-btn" data-theme-choice="frost"><span class="swatch-dot sw-frost"></span><span>Frost Minimal</span></button>
+            </div>
+          </div>
+
+          <div class="setting-block">
+            <h3 class="section-label">Personalisasi & Widget</h3>
+            <label class="field" style="margin-bottom: 10px;">
+              <span>Nama Sapaan (Opsional)</span>
+              <input type="text" id="inputUserName" class="glass-input" placeholder="Misal: Yoga" maxlength="28">
+            </label>
+            <label class="slider-field">
+              <div class="slider-head"><span>Bookmark Tampil Sekaligus</span><strong id="valRailItems">7 item</strong></div>
+              <input type="range" id="rangeRailItems" min="5" max="10" step="1" value="7">
+            </label>
+            <label class="toggle-row"><span>Perluas bilah bookmark saat hover</span><input type="checkbox" id="toggleRailHover" class="switch"></label>
+            <label class="toggle-row"><span>Bilah Bookmark</span><input type="checkbox" id="toggleShowBookmarks" class="switch"></label>
+            <label class="toggle-row"><span>Widget Rencana (2 item)</span><input type="checkbox" id="toggleShowPlanner" class="switch"></label>
+            <label class="toggle-row"><span>Widget Jadwal Sholat</span><input type="checkbox" id="toggleShowPrayer" class="switch"></label>
+            <label class="toggle-row"><span>Sapaan & Fokus Harian</span><input type="checkbox" id="toggleShowGreeting" class="switch"></label>
+            <label class="toggle-row"><span>Pintasan Cepat & AI Hub</span><input type="checkbox" id="toggleShowDock" class="switch"></label>
+            <label class="toggle-row"><span>Tampilkan Detik pada Jam</span><input type="checkbox" id="toggleShowSeconds" class="switch"></label>
+            <label class="toggle-row"><span>Format Jam 24-Jam</span><input type="checkbox" id="toggle24Hour" class="switch"></label>
+            <label class="toggle-row"><span>Buka pencarian di tab baru</span><input type="checkbox" id="toggleSearchNewTab" class="switch"></label>
+          </div>
+        </section>
+
+        <!-- Tab 3: Prayer Times -->
+        <section class="settings-panel" data-spanel="prayer" hidden>
+          <div class="setting-block">
+            <h3 class="section-label">Lokasi Jadwal Sholat (Indonesia)</h3>
+            <p class="setting-help">Menggunakan API publik MyQuran v2 dengan cache harian agar tetap instan meski offline.</p>
+            <div class="city-search-row">
+              <input type="text" id="citySearchInput" class="glass-input" placeholder="Cari kota/kabupaten (misal: Kendari, Bandung)...">
+              <button type="button" class="btn-primary btn-xs" id="btnCitySearch">Cari</button>
+            </div>
+            <div class="city-results" id="citySearchResults"></div>
+          </div>
+
+          <div class="setting-block">
+            <h3 class="section-label">Kota Populer</h3>
+            <div class="preset-cities" id="presetCities"></div>
+          </div>
+        </section>
+
+        <!-- Tab 4: Data & Backup -->
+        <section class="settings-panel" data-spanel="data" hidden>
+          <div class="setting-block">
+            <h3 class="section-label">Pintasan Keyboard</h3>
+            <ul class="kbd-list">
+              <li><kbd>E</kbd><span>Mode Atur Posisi, Ukuran & Split Menu</span></li>
+              <li><kbd>L</kbd><span>Ganti Mode Tata Letak (Meluas / Kiri / Kanan)</span></li>
+              <li><kbd>/</kbd><span>Fokus ke kolom pencarian</span></li>
+              <li><kbd>B</kbd><span>Sematkan / lepas bilah bookmark</span></li>
+              <li><kbd>P</kbd><span>Buka Perencana Kegiatan penuh</span></li>
+              <li><kbd>Z</kbd><span>Aktifkan / keluar Mode Zen</span></li>
+              <li><kbd>,</kbd><span>Buka Pengaturan AuraTab</span></li>
+              <li><kbd>Esc</kbd><span>Tutup panel atau dialog aktif</span></li>
+            </ul>
+          </div>
+
+          <div class="setting-block">
+            <h3 class="section-label">Cadangkan & Pulihkan</h3>
+            <p class="setting-help">Ekspor seluruh pengaturan, pintasan cepat, dan daftar kegiatan ke file JSON.</p>
+            <div class="data-actions">
+              <button type="button" class="btn-primary btn-xs" id="btnExportData">Ekspor Backup JSON</button>
+              <label class="btn-ghost btn-xs file-btn">
+                Impor Backup JSON
+                <input type="file" id="importDataInput" accept="application/json" hidden>
+              </label>
+            </div>
+          </div>
+
+          <div class="setting-block">
+            <h3 class="section-label">Reset</h3>
+            <div class="data-actions">
+              <button type="button" class="btn-ghost btn-xs" id="btnResetShortcuts">Reset Pintasan Default</button>
+              <button type="button" class="btn-danger btn-xs" id="btnResetAll">Reset Semua Pengaturan</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script type="module" src="src/js/main.js"></script>
+</body>
+</html>

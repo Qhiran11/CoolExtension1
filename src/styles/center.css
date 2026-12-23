@@ -1,0 +1,704 @@
+/* Main Hub: Adjustable Sizing, Movable Positioning, Unified vs Split Atas-Bawah & Edit Handles */
+
+.center-stage {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  width: min(var(--search-width), calc(100vw - 40px));
+  min-width: 260px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(10px * var(--search-scale));
+  z-index: 22;
+}
+
+.hub-module {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.search-module {
+  width: 100%;
+  gap: calc(8px * var(--search-scale));
+}
+
+.dock-module {
+  width: fit-content;
+  max-width: 100%;
+}
+
+/* --- Split Mode: Independent Welcome+Search (Top) & Application Dock (Bottom) --- */
+body.hub-split[data-layout="spread"] .center-stage {
+  position: static;
+  left: auto;
+  bottom: auto;
+  transform: none;
+  width: auto;
+  min-width: 0;
+  pointer-events: none;
+}
+
+body.hub-split[data-layout="spread"] .hub-module {
+  pointer-events: auto;
+}
+
+body.hub-split[data-layout="spread"] .search-module:not(.has-custom-pos) {
+  position: fixed;
+  left: 50%;
+  top: 22px;
+  transform: translateX(-50%);
+  width: min(var(--search-width), calc(100vw - 120px));
+  z-index: 22;
+}
+
+body.hub-split[data-layout="spread"] .dock-module:not(.has-custom-pos) {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  width: fit-content;
+  max-width: calc(100vw - 450px);
+  z-index: 22;
+}
+
+/* Custom Dragged Positions (Works seamlessly in ALL modes!) */
+.center-stage.has-custom-pos,
+.hub-module.has-custom-pos {
+  position: fixed !important;
+  left: var(--pos-x, 50%) !important;
+  top: var(--pos-y, 82%) !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: translate(-50%, -50%) !important;
+  z-index: 28;
+}
+
+.search-module.has-custom-pos {
+  width: min(var(--search-width), calc(100vw - 32px)) !important;
+}
+
+.dock-module.has-custom-pos {
+  width: fit-content !important;
+  max-width: calc(100vw - 32px) !important;
+}
+
+.is-dragging,
+.is-resizing {
+  user-select: none !important;
+  transition: none !important;
+}
+
+/* Show Unified handles when merged, Split handles when separated */
+.split-grip,
+.split-resize {
+  display: none;
+}
+
+body.hub-split .hub-grip,
+body.hub-split .hub-resize {
+  display: none !important;
+}
+
+body.hub-split .split-grip,
+body.hub-split .split-resize {
+  display: flex;
+}
+
+/* --- Subtle Drag Grip & Resize Handles --- */
+.module-grip {
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border-strong);
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: grab;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 32;
+  transition: opacity 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.module-grip:active {
+  cursor: grabbing;
+}
+
+.module-grip svg {
+  width: 11px;
+  height: 11px;
+  display: block;
+}
+
+/* Subtle hover reveal even outside Edit Mode so users can drag quickly anytime */
+body:not(.hub-split) .center-stage:hover > .hub-grip,
+body.hub-split .hub-module:hover > .split-grip {
+  opacity: 0.78;
+  pointer-events: auto;
+}
+
+.module-grip:hover {
+  opacity: 1 !important;
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+/* Resize Handles (Right-Edge Width & Bottom-Right Scale Corner) */
+.resize-handle {
+  position: absolute;
+  z-index: 33;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease, background-color 0.16s ease;
+}
+
+.resize-e {
+  top: 50%;
+  right: -10px;
+  transform: translateY(-50%);
+  width: 6px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--accent);
+  cursor: ew-resize;
+}
+
+.resize-se {
+  right: -8px;
+  bottom: -8px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid #111217;
+  cursor: nwse-resize;
+}
+
+/* --- Active Edit Layout Mode (Visual Frame + Handles + Toolbar) --- */
+body.edit-layout-mode:not(.hub-split) .center-stage,
+body.edit-layout-mode.hub-split .hub-module {
+  outline: 1.5px dashed var(--accent-border);
+  outline-offset: 8px;
+  border-radius: 18px;
+}
+
+body.edit-layout-mode:not(.hub-split) .center-stage > .hub-grip,
+body.edit-layout-mode.hub-split .hub-module > .split-grip,
+body.edit-layout-mode:not(.hub-split) .center-stage > .hub-resize,
+body.edit-layout-mode.hub-split .hub-module > .split-resize {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+body.edit-layout-mode #btnEditLayout {
+  color: #111217;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Magnetic Center Snap Guide Lines */
+.snap-guide-v,
+.snap-guide-h {
+  position: fixed;
+  pointer-events: none;
+  z-index: 55;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.snap-guide-v {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  border-left: 1px dashed var(--accent);
+}
+
+.snap-guide-h {
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  border-top: 1px dashed var(--accent);
+}
+
+.snap-guide-v.is-visible,
+.snap-guide-h.is-visible {
+  opacity: 0.72;
+}
+
+/* Floating Edit Toolbar */
+.edit-toolbar {
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 58;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px 6px 12px;
+  border-radius: var(--radius-pill);
+  border-color: var(--accent-border);
+  animation: popIn 0.16s var(--ease-out);
+}
+
+.edit-toolbar-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.3px;
+  margin-right: 2px;
+}
+
+.edit-toolbar .btn-icon svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* --- Greeting & Focus Line (Scales crisply with --search-scale) --- */
+.hero-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: calc(8px * var(--search-scale));
+  text-align: center;
+}
+
+.greeting-text {
+  font-size: calc(0.92rem * var(--search-scale));
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: var(--text-shadow-hud);
+}
+
+.focus-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(270px * var(--search-scale));
+  padding: calc(3px * var(--search-scale)) calc(10px * var(--search-scale));
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--accent-border);
+  background: rgba(9, 11, 17, 0.34);
+  font-size: calc(11px * var(--search-scale));
+  font-weight: 500;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+
+.focus-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.focus-chip:hover {
+  background: var(--accent-soft);
+}
+
+.focus-dot {
+  width: calc(6px * var(--search-scale));
+  height: calc(6px * var(--search-scale));
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* --- Sleek Blended Search Bar (Scales crisply with --search-scale) --- */
+.search-shell {
+  width: 100%;
+}
+
+.search-form {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(5px * var(--search-scale));
+  height: calc(44px * var(--search-scale));
+  padding: calc(4px * var(--search-scale)) calc(6px * var(--search-scale)) calc(4px * var(--search-scale)) calc(7px * var(--search-scale));
+  border-radius: var(--radius-pill);
+  transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.search-form:hover {
+  border-color: var(--glass-border-strong);
+  background: var(--glass-bg-hover);
+}
+
+.search-form:focus-within {
+  border-color: var(--accent-border);
+  background: var(--glass-bg-strong);
+  box-shadow: 0 4px 20px var(--accent-glow);
+}
+
+.engine-picker {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.engine-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: calc(32px * var(--search-scale));
+  padding: 0 calc(8px * var(--search-scale));
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.06);
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.engine-btn:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+.engine-badge {
+  font-size: calc(11.5px * var(--search-scale));
+  font-weight: 800;
+  color: var(--accent);
+  min-width: 14px;
+  text-align: center;
+}
+
+.engine-chevron svg {
+  width: calc(11px * var(--search-scale));
+  height: calc(11px * var(--search-scale));
+  display: block;
+  color: var(--text-muted);
+}
+
+.engine-menu {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  min-width: 158px;
+  padding: 5px;
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 50;
+  animation: popIn 0.14s var(--ease-out);
+}
+
+.engine-menu.open-down,
+body[data-layout="left"] .engine-menu,
+body[data-layout="right"] .engine-menu {
+  bottom: auto;
+  top: calc(100% + 8px);
+}
+
+.engine-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.engine-option:hover,
+.engine-option.is-selected {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.engine-opt-badge {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.09);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  padding: 0 6px;
+  font-size: calc(13.5px * var(--search-scale));
+  font-weight: 500;
+  color: var(--text-primary);
+  text-shadow: var(--text-shadow-hud);
+}
+
+.search-input::placeholder {
+  color: rgba(255, 255, 255, 0.56);
+}
+
+.search-kbd {
+  font-family: inherit;
+  font-size: calc(10px * var(--search-scale));
+  font-weight: 700;
+  color: var(--text-muted);
+  padding: 2px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.search-form:focus-within .search-kbd {
+  opacity: 0;
+}
+
+.search-submit {
+  width: calc(32px * var(--search-scale));
+  height: calc(32px * var(--search-scale));
+  flex: 0 0 auto;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+  color: #111217;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: filter 0.16s ease, transform 0.16s ease;
+}
+
+.search-submit svg {
+  width: calc(15px * var(--search-scale));
+  height: calc(15px * var(--search-scale));
+}
+
+.search-submit:hover {
+  filter: brightness(1.08);
+  transform: scale(1.05);
+}
+
+/* --- Compact Blended Application Dock (Scales crisply with --dock-scale) --- */
+.dock-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: calc(8px * var(--dock-scale));
+  padding: calc(6px * var(--dock-scale)) calc(10px * var(--dock-scale));
+  border-radius: calc(16px * var(--dock-scale));
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight);
+}
+
+.quick-dock,
+.ai-hub {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: calc(8px * var(--dock-scale));
+}
+
+.dock-divider {
+  width: 1px;
+  height: calc(28px * var(--dock-scale));
+  background: var(--glass-border);
+}
+
+.dock-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(3px * var(--dock-scale));
+  width: calc(48px * var(--dock-scale));
+  cursor: pointer;
+  text-align: center;
+}
+
+.dock-tile {
+  width: calc(38px * var(--dock-scale));
+  height: calc(38px * var(--dock-scale));
+  border-radius: calc(11px * var(--dock-scale));
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  transition: transform 0.18s var(--ease-out), border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.dock-tile img {
+  width: calc(20px * var(--dock-scale));
+  height: calc(20px * var(--dock-scale));
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+.dock-tile svg {
+  width: calc(19px * var(--dock-scale));
+  height: calc(19px * var(--dock-scale));
+}
+
+.dock-item:hover .dock-tile {
+  transform: translateY(-3px);
+  background: rgba(255, 255, 255, 0.14);
+  border-color: var(--accent-border);
+}
+
+.dock-label {
+  font-size: calc(9.5px * var(--dock-scale));
+  font-weight: 500;
+  color: var(--text-secondary);
+  max-width: calc(50px * var(--dock-scale));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: var(--text-shadow-hud);
+}
+
+.dock-item:hover .dock-label {
+  color: var(--text-primary);
+}
+
+.dock-item.is-ai .dock-tile {
+  border-radius: 50%;
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.34);
+}
+
+.dock-item.is-ai:hover .dock-tile {
+  border-color: var(--ai-emerald);
+  background: rgba(16, 185, 129, 0.24);
+}
+
+.dock-item.is-ai .dock-tile svg {
+  transition: transform 0.38s var(--ease-out);
+}
+
+.dock-item.is-ai:hover .dock-tile svg {
+  transform: rotate(120deg);
+}
+
+.dock-edit-btn {
+  position: absolute;
+  top: -4px;
+  right: 1px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border-strong);
+  background: var(--glass-bg-strong);
+  color: var(--text-secondary);
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 0.14s ease, color 0.14s ease;
+}
+
+.dock-edit-btn svg {
+  width: 9px;
+  height: 9px;
+}
+
+.dock-item:hover .dock-edit-btn {
+  opacity: 1;
+}
+
+.dock-edit-btn:hover {
+  color: var(--accent);
+}
+
+.dock-add-btn {
+  background: transparent;
+  border: none;
+}
+
+.dock-add-btn .dock-tile {
+  border-style: dashed;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.dock-add-btn:hover .dock-tile {
+  color: var(--accent);
+}
+
+/* Side-Focused Layout Overrides (when not custom-dragged) */
+body[data-layout="left"] .center-stage:not(.has-custom-pos),
+body[data-layout="right"] .center-stage:not(.has-custom-pos) {
+  width: 100%;
+  min-width: 0;
+}
+
+body[data-layout="left"] .center-stage:not(.has-custom-pos) .hero-header,
+body[data-layout="right"] .center-stage:not(.has-custom-pos) .hero-header {
+  justify-content: flex-start;
+  width: 100%;
+  text-align: left;
+}
+
+body[data-layout="right"] .center-stage:not(.has-custom-pos) .hero-header {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+body[data-layout="left"] .center-stage:not(.has-custom-pos) .search-kbd,
+body[data-layout="right"] .center-stage:not(.has-custom-pos) .search-kbd {
+  display: none;
+}
+
+body[data-layout="left"] .dock-module:not(.has-custom-pos),
+body[data-layout="right"] .dock-module:not(.has-custom-pos) {
+  width: 100%;
+}
+
+body[data-layout="left"] .dock-module:not(.has-custom-pos) .dock-section,
+body[data-layout="right"] .dock-module:not(.has-custom-pos) .dock-section {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 6px 7px;
+  gap: 5px;
+}
+
+body[data-layout="left"] .dock-module:not(.has-custom-pos) .dock-item,
+body[data-layout="right"] .dock-module:not(.has-custom-pos) .dock-item {
+  width: 34px;
+}
+
+body[data-layout="left"] .dock-module:not(.has-custom-pos) .dock-tile,
+body[data-layout="right"] .dock-module:not(.has-custom-pos) .dock-tile {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+}
+
+body[data-layout="left"] .dock-module:not(.has-custom-pos) .dock-label,
+body[data-layout="right"] .dock-module:not(.has-custom-pos) .dock-label {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  body[data-layout="spread"] .center-stage:not(.has-custom-pos) {
+    width: min(420px, calc(100vw - 24px));
+    bottom: 10px;
+  }
+}

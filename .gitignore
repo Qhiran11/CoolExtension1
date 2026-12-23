@@ -1,0 +1,16 @@
+# Build & Packaging Output
+dist/
+*.zip
+*.crx
+*.pem
+
+# OS & Editor Artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+*.prn
+.vscode/
+.idea/
+
+# Optional: uncomment below if pushing to public GitHub without heavy local MP4s
+# Live_WP/*.mp4

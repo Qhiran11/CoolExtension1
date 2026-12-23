@@ -1,0 +1,436 @@
+/* Compact HUD Widgets: 2-Item Planner (Bottom-Left), Tall Vertical Prayer Times & Clock (Bottom-Right) */
+
+.hud-widget {
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  contain: layout style;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.hud-widget:hover {
+  border-color: var(--glass-border-strong);
+  background: var(--glass-bg-hover);
+}
+
+.hud-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  border-radius: 7px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+}
+
+.hud-icon svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* --- Compact Daily Planner HUD (Bottom-Left directly beneath Bookmark Rail, max 2 items) --- */
+.planner-hud {
+  position: fixed;
+  left: var(--edge-gap);
+  bottom: 12px;
+  width: 228px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  z-index: 20;
+}
+
+body.edge-flush[data-layout="spread"] .planner-hud {
+  left: 6px;
+}
+
+.hud-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.hud-title-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.hud-title-text {
+  min-width: 0;
+}
+
+.hud-title {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-shadow: var(--text-shadow-hud);
+}
+
+.hud-subtitle {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.progress-track {
+  width: 100%;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-strong));
+  transition: width 0.28s var(--ease-out);
+}
+
+.quick-add-form {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--glass-border);
+}
+
+.quick-add-row {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.mini-time {
+  width: 78px;
+  flex: 0 0 78px;
+}
+
+.plan-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.plan-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 6px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.plan-row:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--glass-border);
+}
+
+.plan-check {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+  border-radius: 5px;
+  border: 1.5px solid var(--glass-border-strong);
+  background: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.plan-check svg {
+  width: 10px;
+  height: 10px;
+}
+
+.plan-check:hover {
+  border-color: var(--accent);
+}
+
+.plan-row.is-done .plan-check {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #111217;
+}
+
+.plan-main {
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.plan-title {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: var(--text-shadow-hud);
+}
+
+.plan-row.is-done .plan-title {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.plan-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 1px;
+  font-size: 9.5px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-badge {
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 9.5px;
+}
+
+.priority-dot {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  border-radius: 50%;
+}
+
+.priority-dot.p-high { background: var(--priority-high); }
+.priority-dot.p-normal { background: var(--priority-normal); }
+.priority-dot.p-low { background: var(--priority-low); }
+
+.hud-empty {
+  text-align: center;
+  padding: 4px 2px;
+  font-size: 11px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.hud-footer {
+  padding-top: 5px;
+  border-top: 1px solid var(--glass-border);
+}
+
+.more-plans-btn {
+  width: 100%;
+  background: none;
+  border: none;
+  text-align: left;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+  padding: 1px 2px;
+}
+
+.more-plans-btn:hover {
+  text-decoration: underline;
+}
+
+/* --- Tall Vertical Prayer Times Card (Meninggi di kanan bawah) --- */
+.prayer-hud {
+  position: fixed;
+  right: var(--edge-gap);
+  bottom: 84px;
+  width: 204px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  z-index: 20;
+}
+
+.prayer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.prayer-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.prayer-heading {
+  font-size: 12px;
+  font-weight: 700;
+  text-shadow: var(--text-shadow-hud);
+}
+
+.city-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 102px;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.city-pill svg {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 10px;
+  color: var(--accent);
+}
+
+.city-pill span:last-child {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.city-pill:hover {
+  border-color: var(--accent-border);
+  color: var(--text-primary);
+}
+
+.next-prayer-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  font-size: 10.5px;
+}
+
+.next-prayer-label {
+  color: var(--text-primary);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.next-prayer-countdown {
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  flex: 0 0 auto;
+}
+
+/* Vertical Stacked 5-Prayer List (Meninggi seperti v1, gaya modern v2!) */
+.prayer-list-vertical {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.prayer-row-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid transparent;
+}
+
+.p-name {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-shadow: var(--text-shadow-hud);
+}
+
+.p-time {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  text-shadow: var(--text-shadow-hud);
+}
+
+.prayer-row-item.is-next {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+.prayer-row-item.is-next .p-name,
+.prayer-row-item.is-next .p-time {
+  color: var(--accent);
+}
+
+.prayer-row-item.is-passed {
+  opacity: 0.48;
+}
+
+.prayer-status {
+  font-size: 10px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* --- Compact Clock & Date Card (Bottom-Right Corner) --- */
+.clock-hud {
+  position: fixed;
+  right: var(--edge-gap);
+  bottom: 12px;
+  width: 204px;
+  text-align: right;
+  padding: 9px 13px;
+  z-index: 20;
+}
+
+.clock-time {
+  font-size: clamp(1.32rem, 1.85vw, 1.72rem);
+  font-weight: 800;
+  line-height: 1.08;
+  white-space: nowrap;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, var(--clock-grad-top), var(--clock-grad-bottom));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.clock-date {
+  margin-top: 3px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-shadow: var(--text-shadow-hud);
+}
+
+@media (max-width: 900px) {
+  body[data-layout="spread"] .planner-hud,
+  body[data-layout="spread"] .prayer-hud,
+  body[data-layout="spread"] .clock-hud {
+    display: none;
+  }
+}

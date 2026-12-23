@@ -1,0 +1,106 @@
+/* AuraTab v2.1 Design Tokens — Whisper-Thin Blended Glass & High GPU Performance */
+
+:root {
+  --font-sans: 'Plus Jakarta Sans', 'Segoe UI Variable', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+
+  /* Dynamic User Controls */
+  --overlay-dim: 0.28;
+  --menu-opacity: 0.22;
+  --glass-blur-px: 6px;
+  --edge-gap: 10px;
+  --rail-visible-items: 7;
+  --planner-offset: 138px;
+  --search-width: 500px;
+  --search-scale: 1;
+  --dock-scale: 1;
+
+  /* Translucent Blended Glass Surfaces */
+  --bg-obsidian: #08090d;
+  --glass-bg: rgba(9, 11, 17, var(--menu-opacity));
+  --glass-bg-hover: rgba(11, 14, 22, min(calc(var(--menu-opacity) + 0.26), 0.78));
+  --glass-bg-strong: rgba(10, 12, 19, 0.84);
+  --glass-tile: rgba(255, 255, 255, 0.055);
+  --glass-tile-hover: rgba(255, 255, 255, 0.12);
+
+  /* Delicate Borders that Blend into Wallpaper */
+  --glass-border: rgba(255, 255, 255, 0.09);
+  --glass-border-strong: rgba(255, 255, 255, 0.20);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+
+  /* Lightweight Elevation (avoids expensive giant blur radii) */
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.22);
+  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 16px 42px rgba(0, 0, 0, 0.52);
+
+  /* Text Hierarchy with crisp legibility over bright wallpapers */
+  --text-primary: rgba(255, 255, 255, 0.95);
+  --text-secondary: rgba(255, 255, 255, 0.74);
+  --text-muted: rgba(255, 255, 255, 0.52);
+  --text-shadow-hud: 0 1px 6px rgba(0, 0, 0, 0.68);
+
+  /* Semantic Colors */
+  --priority-high: #fb7185;
+  --priority-normal: var(--accent);
+  --priority-low: #38bdf8;
+  --success: #34d399;
+  --danger: #f43f5e;
+  --ai-emerald: #10b981;
+
+  /* Radii */
+  --radius-sm: 9px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  /* Snappy Motion Curves */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Default Theme: Ember Gold */
+  --accent: #ffb84d;
+  --accent-strong: #ff7a18;
+  --accent-soft: rgba(255, 184, 77, 0.15);
+  --accent-border: rgba(255, 184, 77, 0.38);
+  --accent-glow: rgba(255, 138, 0, 0.28);
+  --clock-grad-top: #ffffff;
+  --clock-grad-bottom: #ffe1b5;
+}
+
+:root[data-theme="emerald"] {
+  --accent: #34d399;
+  --accent-strong: #10b981;
+  --accent-soft: rgba(52, 211, 153, 0.15);
+  --accent-border: rgba(52, 211, 153, 0.38);
+  --accent-glow: rgba(16, 185, 129, 0.28);
+  --clock-grad-top: #ffffff;
+  --clock-grad-bottom: #a7f3d0;
+}
+
+:root[data-theme="crimson"] {
+  --accent: #fb7185;
+  --accent-strong: #f43f5e;
+  --accent-soft: rgba(251, 113, 133, 0.15);
+  --accent-border: rgba(251, 113, 133, 0.38);
+  --accent-glow: rgba(244, 63, 94, 0.28);
+  --clock-grad-top: #ffffff;
+  --clock-grad-bottom: #fecdd3;
+}
+
+:root[data-theme="astral"] {
+  --accent: #38bdf8;
+  --accent-strong: #6366f1;
+  --accent-soft: rgba(56, 189, 248, 0.15);
+  --accent-border: rgba(56, 189, 248, 0.38);
+  --accent-glow: rgba(56, 189, 248, 0.28);
+  --clock-grad-top: #ffffff;
+  --clock-grad-bottom: #bae6fd;
+}
+
+:root[data-theme="frost"] {
+  --accent: #e2e8f0;
+  --accent-strong: #94a3b8;
+  --accent-soft: rgba(226, 232, 240, 0.14);
+  --accent-border: rgba(226, 232, 240, 0.34);
+  --accent-glow: rgba(226, 232, 240, 0.20);
+  --clock-grad-top: #ffffff;
+  --clock-grad-bottom: #cbd5e1;
+}

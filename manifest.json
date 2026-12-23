@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "AuraTab — Live Wallpaper & Daily Hub",
+  "short_name": "AuraTab",
+  "version": "2.1.0",
+  "description": "New Tab modern bertema Live Wallpaper dengan glassmorphism, bilah bookmark aplikasi, planner kegiatan harian, dan jadwal sholat real-time.",
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "permissions": [
+    "storage",
+    "bookmarks",
+    "favicon"
+  ],
+  "host_permissions": [
+    "https://api.myquran.com/*"
+  ],
+  "icons": {
+    "16": "assets/icons/icon-16.png",
+    "32": "assets/icons/icon-32.png",
+    "48": "assets/icons/icon-48.png",
+    "128": "assets/icons/icon-128.png"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}

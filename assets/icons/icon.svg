@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#17141f"/>
+      <stop offset="55%" stop-color="#0d0d14"/>
+      <stop offset="100%" stop-color="#1e120a"/>
+    </linearGradient>
+    <linearGradient id="auraGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffd166"/>
+      <stop offset="50%" stop-color="#ff8c1a"/>
+      <stop offset="100%" stop-color="#ff4d00"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff9e2c" stop-opacity="0.45"/>
+      <stop offset="65%" stop-color="#ff6b00" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#ff6b00" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#bgGrad)" stroke="rgba(255,255,255,0.14)" stroke-width="2"/>
+  <circle cx="64" cy="64" r="46" fill="url(#glow)"/>
+  <circle cx="64" cy="64" r="36" fill="none" stroke="url(#auraGrad)" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="178 48" transform="rotate(-38 64 64)"/>
+  <path d="M64 38 L70.5 57.5 L90 64 L70.5 70.5 L64 90 L57.5 70.5 L38 64 L57.5 57.5 Z" fill="url(#auraGrad)"/>
+  <circle cx="64" cy="64" r="6" fill="#fff7e6"/>
+</svg>
